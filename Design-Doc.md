@@ -1,4 +1,4 @@
-Providing a Moveable Venue tablet client for Avid® Venue
+Enabling control of Avid™ VENUE consoles using mobile devices.
 
 **Author:** Kate Ward <kate.ward@forestent.com>  
 **Created:** 18. Apr 2015  
