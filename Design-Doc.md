@@ -30,26 +30,45 @@ Avid provides a VNC interface to access the Venue interface on its Profile and D
 There are several surface layouts to support, as well, different versions of the layout. These need to be incorporated in.
 
 ## OSC Addressing
-### /version/layout/...
-Supported layouts are:
+The addressing scheme for UI elements will be:
 
-- ph : Phone Horizontal
-- pv : Phone Vertical (version 0)
-- tv : Tablet Horizontal
-- tv : Tablet Vertical
+`/version/layout/page/control[/mod][/num][/label]`
+
+### /version/layout
+Supported layouts for version 0 are:
+
+- ph : Phone horizontal (not supported)
+- pv : Phone vertical
+- th : Tablet horizontal
+- tv : Tablet vertical (not supported)
 
 The reason for separate horizontal/vertical layouts is that multipush or multitoggle controls are referenced by X then Y based on vertical orientation. In the horizontal orientation, the control is also rotated 90°, meaning the server must compensate for the rotation.
 
-### …/page/…
-Each layout can have a set of pages.
+### /page
+Each layout can have a set of pages, with different types of functionality supported per page.
 
-### …/label/…
-Whenever a label needs to be present, the term label should be added to the end
+### /control
+Each control on the page will be of a specific type, e.g. /input or /output.
 
-Labels are always string elements.
+### /mod
+Control modifier.
 
-### …/ch or …/X/Y
-The channel number should always come as the last element in the path. In the case of multipush or multitoggle controls, the channel will be determined by the /X/Y coordinates of the control.
+### /num (also /X/Y)
+A num is always a relative reference for a control. In the case of multipush or multitoggle controls, the control number will be determined by the /X/Y coordinates of the control.
+
+Due to the need for supporting "banks" of controls, the control number does not necessarily correspond 1:1 to an actual channel number. The actual channel must be determined something like this:
+
+    num_controls * (bank_num-1) + control_num
+
+If there are 8 controls and 2 banks, selecting the 3rd control on the 2nd bank will equate to channel 11.
+
+    8 * (2 - 1) + 3 = 11
+
+### /label
+Whenever a label needs to be present, the term label should be added to the end. This keeps the UI control and label as closely matched as possible.
+
+
+## Specific controls
 
 ### /input/ch
 As the device is simply an interface, it will not reference the physical attributes (such as input number) directly, rather all references are relative to the surface.
@@ -66,7 +85,7 @@ Each input channel supports several configuration options.
 | /input/hpf        | hpf level                 | encoder    | int   | 20 dB .. 100 dB    |
 | /input/hpf_enable | hpf enable                | toggle     | bool  | false:off true:on  |
 
-### /input/aux/X/aux_ch/ch
+### /input/aux/aux_num/input_num
 There are 16 auxes, which can be setup as 8x stereo sends.
 
 | Address           | Description              | Type  | Values              |
@@ -75,7 +94,7 @@ There are 16 auxes, which can be setup as 8x stereo sends.
 | /input/aux/level  | send level (logarithmic) | float | 0.0:-inf 1.0:+12 dB |
 | /input/aux/pan    | pan (even only)          | int   | -100 .. 100         |
 
-### /input/group/gch/ich
+### /input/group/group_num/input_num
 There are 8 groups, which can be setup as 4x stereo sends.
 
 | Address             | Description              | Type  | Values              |
@@ -84,13 +103,15 @@ There are 8 groups, which can be setup as 4x stereo sends.
 | /input/group/level  | send level (logarithmic) | float | 0.0:-inf 1.0:+12 dB |
 | /input/group/pan    | pan (even only)          | int   | -100 .. 100         |
 
+### /input/control/bank
+| Address                 | Description        | Control | Type | Values            |
+|-------------------------|--------------------|---------|------|-------------------|
+| /input/select/bank/num  | reveal input bank  | toggle  | bool | false:off true:on |
+| /output/level/bank/num  | reveal output bank | toggle  | bool | false:off true:on |
+| /output/select/bank/num | reveal input bank  | toggle  | bool | false:off true:on |
+
 ### /output
 Future.
-
-### /bank
-
-* /bank/inputs/page : show page of inputs; 8 ch/pg; 6 pages
-* /bank/outputs/page : show page of outputs; 8 aux + 4 group; 2 pages
 
 ## Protocol Versions
 Version numbers are made with a major.minor version. Major versions indicate functional changes, and minor versions are simply layout tweaks.
