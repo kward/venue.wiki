@@ -2,7 +2,7 @@ Enabling control of Avid™ VENUE consoles using mobile devices.
 
 **Author:** Kate Ward <kate.ward@forestent.com>  
 **Created:** 18. Apr 2015  
-**Updated:** 24. Jun 2015
+**Updated:** 4. Jul 2015
 
 # Background
 Avid provides a VNC interface to access the Venue interface on its Profile and D-Show systems. Unfortunately, this interface is difficult to use from a tablet due to the size and number of UI elements, and lack of specific design for tablet use. This document provides a design of a middle-ware device that communicates with Venue via the existing VNC interface, and exposes an API against which clients can communicate.
